@@ -6,6 +6,8 @@ The page is `index.html`. The game's own code is in `game/`. A few files are sha
 
 The "Julien's projects" button (the same four-squares icon as in the other games) goes to `../index.html`, the landing page of all of Julien's projects on public-pages.
 
+The browser icon (`icons/favicon-32.png`, and `icons/apple-touch-icon.png` for phones' home screens) is a 3D sledgehammer and a polished wood slingshot crossed over the striped battle field. It was made with Three.js and saved as PNG. The kids-games version shows the slingshot alone.
+
 
 ## One battle, three views: 2D / 3D / FPS
 
