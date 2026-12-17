@@ -6,6 +6,8 @@ The page is `index.html`. The game's own code is in `game/`. A few files are sha
 
 The "Julien's projects" button (the same four-squares icon as in the other games) goes to `../index.html`, the landing page of all of Julien's projects on public-pages.
 
+The browser icon (`icons/favicon.svg`, `icons/favicon-32.png` for older browsers, and `icons/apple-touch-icon.png` for phones' home screens) shows three fighters behind a sandbag wall on the striped battle field: a Stone Age stone thrower, a soldier and, in front, the horned robot (the Big Big Boss's look in the Boss parade wave). The all-projects landing page uses the same icon for this game's card.
+
 
 ## One battle, three views: 2D / 3D / FPS
 
