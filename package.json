@@ -1,16 +1,29 @@
 {
   "name": "army-rush-city",
   "private": true,
-  "description": "Army Rush City: build your city from the Stone Age to the AI Empire, and it makes the army that stops the enemy. The version is in js/version.js.",
+  "type": "module",
+  "description": "Army Rush City: build your city from the Stone Age to the AI Empire, and it makes the army that stops the enemy. The version is in src/core/version.ts.",
   "scripts": {
-    "ci": "node build.mjs",
-    "build": "node build.mjs",
-    "build-standalone": "node build.mjs",
-    "publish-dist": "node scripts/publish-dist.mjs"
+    "dev": "vite",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "lint": "eslint --max-warnings 0 .",
+    "ci": "npm run typecheck && npm run lint && npm run build",
+    "build": "vite build",
+    "preview": "vite preview",
+    "publish-dist": "tsx scripts/publish-dist.ts"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
   },
   "devDependencies": {
-    "clean-css": "^5.3.3",
-    "html-minifier-terser": "^7.2.0",
-    "terser": "^5.51.2"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5"
   }
 }

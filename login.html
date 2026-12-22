@@ -7,8 +7,6 @@
   <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/pages.css">
 </head>
 <body>
   <div class="topbar">
@@ -41,16 +39,11 @@
     <div class="row"><button class="btn go" type="submit" id="go"></button></div>
   </form>
 
-  <!-- No Supabase project in js/config.js: nothing to sign in to. -->
+  <!-- No Supabase project in src/core/config.ts: nothing to sign in to. -->
   <section class="signin" id="offline" hidden>
     <p class="note">Scores are only kept on this device for now.</p>
     <div class="row"><a class="btn go" href="index.html">▶️ Play</a></div>
   </section>
-
-  <script src="js/i18n.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/accounts.js"></script>
-  <script src="js/login.js"></script>
-  <script src="js/version.js"></script>
+  <script type="module" src="./src/pages/login.ts"></script>
 </body>
 </html>

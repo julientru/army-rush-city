@@ -7,12 +7,6 @@
   <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="game/city.css">
-  <link rel="stylesheet" href="game/explore.css">
-  <link rel="stylesheet" href="game/pause.css">
-  <link rel="stylesheet" href="game/tutorial.css">
-  <link rel="stylesheet" href="game/army.css">
 </head>
 <body data-game="army-city" data-no-footer data-city>
   <div id="stage" data-view="2d">
@@ -53,30 +47,6 @@
       <button class="btn" type="button" data-view="fps" aria-pressed="false">FPS</button>
     </div>
   </div>
-
-  <script src="js/i18n.js"></script>
-  <script src="js/sound.js"></script>
-  <script src="game/epic-music.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/accounts.js"></script>
-  <script src="js/badges.js"></script>
-  <script src="js/lib/three.min.js"></script>
-  <script src="game/strings.js"></script>
-  <script src="game/city-strings.js"></script>
-  <script src="game/tutorial-strings.js"></script>
-  <script src="game/tutorial.js"></script>
-  <script src="game/city.js"></script>
-  <script src="game/pause-strings.js"></script>
-  <script src="game/pause.js"></script>
-  <script src="game/city3d.js"></script>
-  <script src="game/explore.js"></script>
-  <script src="game/units3d.js"></script>
-  <script src="game/sprites2d.js"></script>
-  <script src="game/view2d.js"></script>
-  <script src="game/view3d.js"></script>
-  <script src="game/viewfps.js"></script>
-  <script src="game/army.js"></script>
-  <script src="js/version.js"></script>
-  <script src="js/seen.js"></script>
+  <script type="module" src="./src/pages/game.ts"></script>
 </body>
 </html>
