@@ -88,6 +88,7 @@ body { padding: 0; background: #bde0fe; }
 }
 #screen[hidden] { display: none; }
 #screen .big { font-size: 1.7em; color: #ffd93d; }
+#screen .big .title-icon { width: 1.4em; height: 1.4em; margin-right: 0.25em; vertical-align: -0.35em; border-radius: 0.3em; }
 #screen .go { font-size: 1.3em; color: #6bcb77; margin-top: 8px; }
 #screen .bad { color: #ff6b6b; }
 #screen .gold { color: #ffd93d; }

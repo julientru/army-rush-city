@@ -712,7 +712,7 @@ export function startGame(): void {
       const how = FULL
         ? lines(t("Grow your city 🏘️ from the Stone Age"), t("to the AI Empire: it makes your army,"), t("your weapons and your wall 🧱"))
         : lines(t("Shoot boxes to get"), t("a new weapon 🏹, more of it,"), t("or a stronger defence 🧱"));
-      el.screen.innerHTML = "<div class='big'>" + t(FULL ? "🏰 Army Rush City!" : "🪖 Army Rush!") + "</div>" + lines(t("An enemy army is coming!")) +
+      el.screen.innerHTML = "<div class='big'>" + (FULL ? "<img class='title-icon' src='icons/favicon.svg' alt=''>" + t("Army Rush City!") : t("🪖 Army Rush!")) + "</div>" + lines(t("An enemy army is coming!")) +
         (fps ? lines(t("Tap where you want to shoot 🎯")) : "") + how + (fps ? lines(t("Hold ⬅️ ➡️ to look at your army")) : "") +
         "<div class='gold'>" + t("Level: {name}", { name: LEVELS[level].name }) + "</div><div class='go'>" + t("Tap to start!") + "</div>" + accountRow();
     } else if (state === "over") {
