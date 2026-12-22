@@ -2,10 +2,10 @@
 // The battle itself is in game/army.ts; this only draws it.
 import { t } from "../core/i18n";
 import { ENEMIES, FONT, H, SQUAD_Y, W, WALL_Y, weaponOf } from "../game/data";
-import { getSprites, type Sprite } from "../three/sprites2d";
+import { getSprites, walkFrame, type Sprite } from "../three/sprites2d";
 import type { DoorPair, Door, EnemyKind, EnemyType, EnemyShot, Bullet, TowerSpot, Fx } from "../types/game";
 import type { BattleCore, BattleView } from "../types/view";
-import { at, defined } from "../utils/assert";
+import { defined } from "../utils/assert";
 import { circle, DOOR_COLORS, lifeBar, roundRect, soldierIcon, weaponIcon, wrapText } from "../utils/canvas2d";
 import { onResize } from "../three/kit";
 import { shortNumber } from "../utils/format";
@@ -24,11 +24,6 @@ interface EnemyLook {
   /** Knocked out: turned, and sinking away (0..1). */
   rot: number;
   fade: number;
-}
-
-/** The walking picture for this moment: the walk cycle goes round 9 / 2π times a second. */
-function walkFrame(walk: readonly Sprite[], t: number): Sprite {
-  return at(walk, Math.floor((t * 9 / (2 * Math.PI)) * walk.length) % walk.length);
 }
 
 export function createView2D(core: BattleCore): BattleView {

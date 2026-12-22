@@ -129,10 +129,6 @@ export interface City {
 
 /** What city/city.ts needs from the game. */
 export interface CityOptions {
-  readonly W: number;
-  readonly wallY: number;
-  readonly weapons: readonly Weapon[];
-  readonly enemies: Readonly<Record<EnemyType, EnemyKind>>;
   /** Army Rush City always has its city; plain Army Rush never has one. */
   readonly always: boolean;
   game(): Battle;

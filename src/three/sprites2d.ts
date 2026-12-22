@@ -111,3 +111,8 @@ export function getSprites(): Sprites | null {
   if (shared === undefined) shared = makeSprites();
   return shared;
 }
+
+/** The walking picture for this moment: the walk cycle goes round 9 / 2π times a second. */
+export function walkFrame(walk: readonly Sprite[], t: number): Sprite {
+  return at(walk, Math.floor((t * 9 / (2 * Math.PI)) * walk.length) % walk.length);
+}

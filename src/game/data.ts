@@ -2,7 +2,7 @@
 // translated when this module loads, so it imports the game's strings first.
 import "./strings/game";
 import { t } from "../core/i18n";
-import type { EnemyKind, EnemyType, Level, LevelId, WaveInfo, Weapon, WeaponKind } from "../types/game";
+import type { Bullet, EnemyKind, EnemyType, Level, LevelId, WaveInfo, Weapon, WeaponKind } from "../types/game";
 
 // The field is a flat 480 x 640 rectangle (x across, y down the field toward you).
 export const W = 480;
@@ -28,6 +28,17 @@ export function weaponOf(tier: number): Weapon {
 /** How high each kind of shot flies above the grass. */
 const SHOT_HEIGHT: Partial<Record<WeaponKind, number>> = { plane: 46, laser: 30, bomb: 22, ball: 15, shell: 17, missile: 18 };
 export const shotHeight = (kind: WeaponKind): number => SHOT_HEIGHT[kind] ?? 20;
+
+/**
+ * A new shot of weapon w from (x, y), flying along the unit vector (dx, dy) at speed.
+ * from: an army unit, you (the one in the middle of your army), or a tower of your city.
+ */
+export function makeBullet(w: Weapon, x: number, y: number, dx: number, dy: number, speed: number, dmg: number, from: "army" | "you" | "tower"): Bullet {
+  return {
+    x, y, vx: dx * speed, vy: dy * speed, dmg, kind: w.kind, splash: w.splash ?? 0, pierce: w.pierce ?? 0,
+    hit: [], age: 0, you: from === "you", tower: from === "tower", dead: false,
+  };
+}
 
 export const WEAPONS: readonly Weapon[] = [
   { name: t("Stones"), emoji: "🪨", dmg: 1, rate: 2, speed: 420, kind: "stone", max: 6, add: 2 },
