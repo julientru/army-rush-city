@@ -34,7 +34,7 @@ export function createView2D(core: BattleCore): BattleView {
   canvas.hidden = true;
   stage.prepend(canvas);
   const ctx = context2d(canvas);
-  // The units are pictures of the 3D models (sprites2d.js), or simple shapes without 3D.
+  // The units are pictures of the 3D models (three/sprites2d.ts), or simple shapes without 3D.
   const sprites = getSprites();
 
   // ---------- Drawing helpers ----------

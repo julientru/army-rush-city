@@ -443,7 +443,7 @@ export function createCity3D(canvas: HTMLCanvasElement, world: CityWorld, words:
     }
 
     // Fields: one for each farmer (an empty patch when nobody farms).
-    const fields = Math.max(1, Math.min(FIELDS.length, c.jobs.farmer));
+    const fields = world.fieldCount();
     for (let i = 0; i < fields; i++) {
       const f = at(FIELDS, i);
       part(town, "box", c.jobs.farmer ? "#bc6c25" : "#a98467", [34, 1.5, 28], [X(f.x + 18), 0, Z(f.y + 15)]);

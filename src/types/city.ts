@@ -198,6 +198,8 @@ export interface CityWorld {
   battle(): Battle;
   state(): GameState;
   cellSpot(i: number): Point;
+  /** How many fields the map shows: one for each farmer, at least one. */
+  fieldCount(): number;
   towerTier(): number;
   lookOf(n: number): Look;
   people(): PersonNow[];

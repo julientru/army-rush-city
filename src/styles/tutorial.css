@@ -1,4 +1,4 @@
-/* The tutorial cards shared by the Army Rush games (tutorial.js), and its ❓ button. */
+/* The tutorial cards shared by the Army Rush games (game/tutorial.ts), and its ❓ button. */
 .tuto {
   position: fixed; inset: 0; z-index: 70;
   display: flex; align-items: center; justify-content: center;

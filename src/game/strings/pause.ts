@@ -1,4 +1,4 @@
-// Pause and save (pause.js) in French and Cantonese.
+// Pause and save (game/pause.ts) in French and Cantonese.
 import { addStrings } from "../../core/i18n";
 
 addStrings({

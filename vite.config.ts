@@ -15,7 +15,9 @@ export default defineConfig({
     emptyOutDir: true,
     target: "es2022",
     sourcemap: false,
-    rollupOptions: {
+    // three.js alone is about 600 kB minified (it was the same as js/lib/three.min.js before Vite).
+    chunkSizeWarningLimit: 1000,
+    rolldownOptions: {
       input: {
         index: resolve(root, "index.html"),
         login: resolve(root, "login.html"),

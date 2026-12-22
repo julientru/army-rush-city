@@ -1,4 +1,4 @@
-// The Army Rush tutorial (tutorial.js) in French and Cantonese.
+// The Army Rush tutorial (game/tutorial.ts) in French and Cantonese.
 import { addStrings } from "../../core/i18n";
 
 addStrings({

@@ -1,4 +1,4 @@
-// Army Rush in French and Cantonese (see js/i18n.js), in all three views.
+// Army Rush in French and Cantonese (see core/i18n.ts), in all three views.
 import { addStrings } from "../../core/i18n";
 
 addStrings({

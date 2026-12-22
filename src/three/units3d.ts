@@ -541,7 +541,7 @@ function enemy(type: EnemyType, T: EnemyKind, wave: number): UnitView {
 
 // ---------- Your army ----------
 
-// tier: your weapon (army.js WEAPONS). Stones and axes: a tribe; bows: archers; then soldiers.
+// tier: your weapon (WEAPONS in game/data.ts). Stones and axes: a tribe; bows: archers; then soldiers.
 /** One unit of your army: tier is your weapon. Stones and axes: a tribe; bows: archers; then soldiers. */
 function friend(tier: number, hero: boolean): UnitView {
   const v = fresh();

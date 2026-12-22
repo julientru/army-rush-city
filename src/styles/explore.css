@@ -1,5 +1,5 @@
-/* Explore my city (explore.js): in the 3D and FPS views, the 3D city full screen, with the controls on top. */
-/* The city map: the 2D one or the 3D one shows (see setupMap in city.js), and only the 3D one can be explored. */
+/* Explore my city (city/explore.ts): in the 3D and FPS views, the 3D city full screen, with the controls on top. */
+/* The city map: the 2D one or the 3D one shows (see setupMap in city/city.ts), and only the 3D one can be explored. */
 .city .city-map[hidden] { display: none; }
 .city.flat .explore-go { display: none; }
 .btn.explore-go { min-height: 48px; font-size: clamp(0.95rem, 4vw, 1.2rem); background: var(--blue); cursor: pointer; }

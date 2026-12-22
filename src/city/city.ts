@@ -18,7 +18,7 @@ import { keysOf } from "../utils/guards";
 import { button, byId, el, find, keepTap } from "../utils/dom";
 import { context2d, roundRect } from "../utils/canvas2d";
 import { shortNumber } from "../utils/format";
-import { alongPath, hash01, healthColor, pick } from "../utils/math";
+import { alongPath, clamp, hash01, healthColor, pick } from "../utils/math";
 import { AGE_WAVES, EAT, ERAS, GATE, ICON, JOBS, LAST, MAX_BUILD, MH, MW, NEWCOMER, PER_LAB, RES, ROAD, TOWER_SLOTS, TRAIN_EVERY, WEAPON_ERA } from "./data";
 
 /** The building an upgrade is for. */
@@ -162,7 +162,7 @@ export function createCity(opts: CityOptions): City {
         c.ideas = 0;
         c.iron -= r.iron;
         b.tier = r.tier;
-        b.count = Math.max(1, Math.min(r.w.max, b.count));
+        b.count = clamp(b.count, 1, r.w.max);
         b.missed.delete(r.tier);
         play("research");
         tellBattle(t("🔬 New weapon from the lab: {name}!", { name: r.w.emoji + " " + r.w.name }));
@@ -198,7 +198,7 @@ export function createCity(opts: CityOptions): City {
 
   // A tower shoots a weapon you paid for, always at least one step behind your army's,
   // so it never gets the mega bomb. It has its own life: the enemy goes for it first.
-  const towerTop = (): number => Math.max(0, Math.min(g().tier - 1, WEAPONS.length - 2));
+  const towerTop = (): number => clamp(g().tier - 1, 0, WEAPONS.length - 2);
   const towerTier = (): number => Math.min(c.towerLevel, towerTop());
   const towerMax = (): number => 60 + 30 * c.towerLevel + 10 * c.era;
   const TOWER_X: readonly number[] = [26, W - 26, 140, W - 140];
@@ -728,6 +728,8 @@ export function createCity(opts: CityOptions): City {
   const FIELDS: Point[] = [];
   for (let i = 0; i < 10; i++) FIELDS.push({ x: 12 + (i % 2) * 42, y: 104 + Math.floor(i / 2) * 38 });
   const LAST_FIELD = at(FIELDS, FIELDS.length - 1);
+  /** One field for each farmer (an empty patch when nobody farms). */
+  const fieldCount = (): number => clamp(c.jobs.farmer, 1, FIELDS.length);
   const MINE: Point = { x: 46, y: 64 }, KILN: Point = { x: 432, y: 58 }, PASTURE: Point = { x: 440, y: 196 };
   // The main gate leads down to the road, where traders go and enemies come from. The
   // fields and the mine have their own gate on the left of the wall, the pasture and the
@@ -1010,7 +1012,7 @@ export function createCity(opts: CityOptions): City {
     const side = (e.x / W - 0.5) * 18;
     const pos = e.y > wy
       ? alongPath(ENEMY_IN, Math.min(1, (e.y - wy) / 40))
-      : alongPath(ENEMY_ROAD, e.atWall ? 1 : Math.max(0, Math.min(0.98, (e.y + 60) / (wy + 40))));
+      : alongPath(ENEMY_ROAD, e.atWall ? 1 : clamp((e.y + 60) / (wy + 40), 0, 0.98));
     return pos.y >= ROAD - 1 ? { x: pos.x, y: pos.y + side * 0.5 } : { x: pos.x + side, y: pos.y };
   }
 
@@ -1207,7 +1209,7 @@ export function createCity(opts: CityOptions): City {
     if (c.jobs.miner) emoji("✨", MINE.x + 16, MINE.y - 6 + Math.sin(clock * 5) * 3, 12);
 
     // Fields: one for each farmer (an empty patch when nobody farms).
-    const fields = Math.max(1, Math.min(FIELDS.length, c.jobs.farmer));
+    const fields = fieldCount();
     for (let i = 0; i < fields; i++) {
       const f = at(FIELDS, i);
       ctx.fillStyle = c.jobs.farmer ? "#bc6c25" : "#a98467";
@@ -1400,7 +1402,7 @@ export function createCity(opts: CityOptions): City {
   const world: CityWorld = {
     MW, MH, GATE, ROAD, WGATE, EGATE, FIELDS, MINE, KILN, PASTURE, HALL, PATH_LINES, TOWERS, ERAS, LAST, weapons: WEAPONS,
     get c() { return c; }, get clock() { return clock; }, battle: g, state: () => opts.state(),
-    cellSpot, towerTier, lookOf, people: peopleNow, enemies: enemiesNow, enemyTypes: ENEMIES, towerShots, night: nightNow,
+    cellSpot, fieldCount, towerTier, lookOf, people: peopleNow, enemies: enemiesNow, enemyTypes: ENEMIES, towerShots, night: nightNow,
   };
 
   const wants3d = (): boolean => !opts.use3d || opts.use3d();

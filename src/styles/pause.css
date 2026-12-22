@@ -1,4 +1,4 @@
-/* Pause and save (pause.js): the ⏸️ buttons and the box over the battle, shared by the Army Rush games. */
+/* Pause and save (game/pause.ts): the ⏸️ buttons and the box over the battle, shared by the Army Rush games. */
 .btn.pause-btn { pointer-events: auto; min-width: 44px; min-height: 44px; padding: 4px 8px; font-size: 1.2rem; background: var(--card); cursor: pointer; }
 .btn.pause-btn[hidden] { display: none; }
 .city-top .btn.pause-btn { background: var(--card); }

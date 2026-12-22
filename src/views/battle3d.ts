@@ -14,6 +14,7 @@ import type { Battle, Bullet, Door, DoorPair, Enemy, EnemyShot, Fx, Tumbler } fr
 import type { BattleCore } from "../types/view";
 import { barrierBricks, circle, DOOR_COLORS, lifeBar as lifeBar2d, newCanvas, roundRect, soldierIcon, weaponIcon, wrapText } from "../utils/canvas2d";
 import { shortNumber } from "../utils/format";
+import { clamp } from "../utils/math";
 
 /** Something drawn for an item of the battle. */
 export interface Thing {
@@ -414,7 +415,7 @@ export function createBattle3D(core: BattleCore, o: Battle3DOptions): Battle3D |
   function updateShot(s: EnemyShot, v: ShotView): void {
     // Thrown in a nice arc from the enemy's hand to the wall (or to you).
     const lineY = g.wall > 0 ? WALL_Y - 6 : SQUAD_Y - 12;
-    const k = Math.max(0, Math.min(1, (s.y - s.y0) / Math.max(1, lineY - s.y0)));
+    const k = clamp((s.y - s.y0) / Math.max(1, lineY - s.y0), 0, 1);
     const tank = s.kind === "shell" || s.kind === "bigshell";
     const h = s.h0 * (1 - k) + o.shotEnd() * k + Math.sin(k * Math.PI) * (tank ? 18 : 55);
     v.root.position.set(wx(s.x), h, wz(s.y));

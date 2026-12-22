@@ -1,4 +1,4 @@
-// Army Rush City's city (city.js) in French and Cantonese.
+// Army Rush City's city (city/city.ts) in French and Cantonese.
 import { addStrings } from "../../core/i18n";
 
 addStrings({

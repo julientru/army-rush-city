@@ -9,7 +9,6 @@
     "lint": "eslint --max-warnings 0 .",
     "ci": "npm run typecheck && npm run lint && npm run build",
     "build": "vite build",
-    "build-standalone": "vite build",
     "preview": "vite preview",
     "publish-dist": "tsx scripts/publish-dist.ts"
   },
