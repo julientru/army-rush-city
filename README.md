@@ -92,10 +92,10 @@ The version is kept in one place: `APP_VERSION` in `src/core/version.ts` (now **
 ```sh
 npm install            # once
 npm run ci             # type-checks, lints and builds
-npm run build          # builds everything into ./dist
+npm run build-standalone   # builds everything into ./dist
 npm run publish-dist   # empties ../public-pages/docs/army-rush and copies ./dist into it
 ```
 
-`npm run publish-dist` expects the public-pages repo checked out next to this one (`../public-pages`); it stops without touching anything if `./dist` has not been built or `../public-pages/docs` is missing. It deletes everything inside `docs/army-rush` first, so no old hashed file stays behind. Then commit and push public-pages yourself.
+`npm run publish-dist` expects the public-pages repo checked out next to this one (`../public-pages`); it stops without touching anything if `./dist` has not been built or `../public-pages/docs` is missing. It deletes everything inside `docs/army-rush` first, so no old hashed file stays behind. It then also copies the game icon to `docs/army-rush/icon.svg`, `icon-32.png` and `apple-touch-icon.png`, the names the all-projects landing page uses for this game's card (emptying the folder used to delete them, and the card lost its icon). It stops if those icons are missing from `./dist`. Then commit and push public-pages yourself.
 
 Vite bundles and minifies the three pages into `./dist`. Each script and stylesheet gets a hash of its content in its name, so after a new version the browser downloads exactly the files that changed. Links stay relative (`base: "./"`), so the site works from `docs/army-rush` or any other folder.

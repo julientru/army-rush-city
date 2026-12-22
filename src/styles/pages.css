@@ -20,6 +20,7 @@ h1, h2, h3 { font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; le
 }
 .btn.go, .btn[aria-pressed="true"] { background: #556b2f; color: #fff; border-color: #8a9a5b; }
 .btn.back { min-width: 44px; min-height: 44px; padding: 4px 10px; }
+.btn.back img { display: block; width: 32px; height: 32px; border-radius: 8px; }
 .account .me { background: var(--card); }
 .score-card li.mine { background: #556b2f; color: #fff; }
 .empty { text-align: center; opacity: 0.85; grid-column: 1 / -1; margin: 6px 0; }
