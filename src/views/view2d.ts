@@ -441,7 +441,7 @@ export function createView2D(core: BattleCore): BattleView {
     if (g.wall > 0) {
       ctx.font = "16px sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#000";
       ctx.fillText("🧱", 8, WALL_Y + 6);
-      lifeBar(ctx, W / 2 - 50, WALL_Y - 3, W - 160, health, health);
+      lifeBar(ctx, W / 2, WALL_Y - 3, W - 80, health, health);
     }
   }
 
@@ -524,7 +524,7 @@ export function createView2D(core: BattleCore): BattleView {
     ctx.font = "16px sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#000";
     ctx.fillText("❤️", 8, H - 6);
     const r = Math.max(0, g.life / 100);
-    lifeBar(ctx, W / 2 - 50, H - 18, W - 160, r, r);
+    lifeBar(ctx, W / 2, H - 18, W - 80, r, r);
   }
 
   function drawShield(): void {
