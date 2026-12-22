@@ -8,11 +8,11 @@
 import * as THREE from "three";
 import { t } from "../core/i18n";
 import { ENEMIES, FONT, H, SQUAD_Y, W, WALL_Y, weaponOf } from "../game/data";
-import { basic, blob, GEO, glass, glue, lifeBar, makeRenderer, onResize, part, startPixelRatio, textSprite, textTexture, toon, type LifeBar, type TextStyle } from "../three/kit";
+import { basic, blob, canvasTexture, GEO, glass, glue, lifeBar, makeRenderer, onResize, part, startPixelRatio, textSprite, textTexture, toon, type LifeBar, type TextStyle } from "../three/kit";
 import { UNITS, type UnitView } from "../three/units3d";
 import type { Battle, Bullet, Door, DoorPair, Enemy, EnemyShot, Fx, Tumbler } from "../types/game";
 import type { BattleCore } from "../types/view";
-import { barrierBricks, circle, DOOR_COLORS, lifeBar as lifeBar2d, roundRect, soldierIcon, weaponIcon, wrapText } from "../utils/canvas2d";
+import { barrierBricks, circle, DOOR_COLORS, lifeBar as lifeBar2d, newCanvas, roundRect, soldierIcon, weaponIcon, wrapText } from "../utils/canvas2d";
 import { shortNumber } from "../utils/format";
 
 /** Something drawn for an item of the battle. */
@@ -494,13 +494,8 @@ export function createBattle3D(core: BattleCore, o: Battle3DOptions): Battle3D |
   const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   function makeDoor(d: Door): DoorView {
     const fw = d.x1 - d.x0 + 12;
-    const cv = document.createElement("canvas");
-    cv.width = Math.round(fw * TEX);
-    cv.height = DOOR_H * TEX;
-    const ctx = cv.getContext("2d");
-    if (!ctx) throw new Error("No 2D canvas");
-    const tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = THREE.SRGBColorSpace;
+    const { canvas: cv, ctx } = newCanvas(Math.round(fw * TEX), DOOR_H * TEX);
+    const tex = canvasTexture(cv);
     tex.anisotropy = maxAniso;
     const front = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
     const side = toon(d.kind === "barrier" ? "#5c677d" : "#3a3d40").clone();
@@ -606,15 +601,10 @@ export function createBattle3D(core: BattleCore, o: Battle3DOptions): Battle3D |
   // ---------- The field ----------
 
   function stripeTexture(): THREE.CanvasTexture {
-    const c = document.createElement("canvas");
-    c.width = 4; c.height = 2;
-    const ctx = c.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = "#6f7a52"; ctx.fillRect(0, 0, 4, 1);
-      ctx.fillStyle = "#77825a"; ctx.fillRect(0, 1, 4, 1);
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
+    const { canvas: c, ctx } = newCanvas(4, 2);
+    ctx.fillStyle = "#6f7a52"; ctx.fillRect(0, 0, 4, 1);
+    ctx.fillStyle = "#77825a"; ctx.fillRect(0, 1, 4, 1);
+    const tex = canvasTexture(c);
     tex.magFilter = THREE.NearestFilter;
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;

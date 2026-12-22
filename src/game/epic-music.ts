@@ -400,7 +400,7 @@ function vibrato(fx: Mixer, t: number, end: number, rate: number, cents: number,
   d.gain.setValueAtTime(0, t);
   d.gain.linearRampToValueAtTime(cents, t + delay);
   l.connect(d);
-  targets.forEach((o) => d.connect(o.detune));
+  targets.forEach((o) => { d.connect(o.detune); });
   l.start(t); l.stop(end);
 }
 function noiseSrc(fx: Mixer, t: number, end: number, dest: AudioNode): void {
@@ -438,7 +438,7 @@ function strings(fx: Mixer, m: number, t: number, dur: number, vol: number, o: H
     });
     const a = env(fx, t, vol / 2, attack, Math.max(0, dur - attack), o.release ?? 0.7, into);
     const wobble = fx.vib[k === 0 ? 0 : 1];
-    [osc(fx, "sawtooth", f, t, a.end, a.g, k ? 7 : -7), osc(fx, "sawtooth", f, t, a.end, a.g, k ? -3 : 4)].forEach((x) => wobble.connect(x.detune));
+    [osc(fx, "sawtooth", f, t, a.end, a.g, k ? 7 : -7), osc(fx, "sawtooth", f, t, a.end, a.g, k ? -3 : 4)].forEach((x) => { wobble.connect(x.detune); });
   });
 }
 // Short, bowed hard: the strings that drive the music.
@@ -841,4 +841,4 @@ function ageTune(age: Age): Tune {
 /** How many ages have their own music. */
 export const AGE_COUNT = AGES.length;
 
-AGES.forEach((age, n) => { addTune(`epic${String(n)}`, ageTune(age)); });
+AGES.forEach((age, n) => { addTune(`epic${n}`, ageTune(age)); });

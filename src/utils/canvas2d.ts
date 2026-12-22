@@ -4,6 +4,21 @@ import { healthColor } from "./math";
 
 type Ctx = CanvasRenderingContext2D;
 
+/** The 2D drawing context of a canvas (every browser that runs the game has one). */
+export function context2d(canvas: HTMLCanvasElement): Ctx {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("No 2D canvas");
+  return ctx;
+}
+
+/** A new off-screen canvas of that size, with its 2D context. */
+export function newCanvas(width: number, height: number): { canvas: HTMLCanvasElement; ctx: Ctx } {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return { canvas, ctx: context2d(canvas) };
+}
+
 /** A rounded rectangle path (fill or stroke it after). */
 export function roundRect(c: Ctx, x: number, y: number, w: number, h: number, r: number): void {
   c.beginPath();

@@ -5,8 +5,7 @@ import { ENEMIES, FONT, H, SQUAD_Y, W, WALL_Y, weaponOf } from "../game/data";
 import { getSprites, walkFrame, type Sprite } from "../three/sprites2d";
 import type { DoorPair, Door, EnemyKind, EnemyType, EnemyShot, Bullet, TowerSpot, Fx } from "../types/game";
 import type { BattleCore, BattleView } from "../types/view";
-import { defined } from "../utils/assert";
-import { circle, DOOR_COLORS, lifeBar, roundRect, soldierIcon, weaponIcon, wrapText } from "../utils/canvas2d";
+import { circle, context2d, DOOR_COLORS, lifeBar, roundRect, soldierIcon, weaponIcon, wrapText } from "../utils/canvas2d";
 import { onResize } from "../three/kit";
 import { shortNumber } from "../utils/format";
 
@@ -34,7 +33,7 @@ export function createView2D(core: BattleCore): BattleView {
   canvas.className = "view view-2d";
   canvas.hidden = true;
   stage.prepend(canvas);
-  const ctx = defined(canvas.getContext("2d"), "2D canvas");
+  const ctx = context2d(canvas);
   // The units are pictures of the 3D models (sprites2d.js), or simple shapes without 3D.
   const sprites = getSprites();
 

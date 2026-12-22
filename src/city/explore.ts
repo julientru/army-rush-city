@@ -1,54 +1,63 @@
-// Explore my city: in the 3D and FPS views the 3D city map (city3d.js) opens full screen and
+// Explore my city: in the 3D and FPS views the 3D city map (city/city3d.ts) opens full screen and
 // you move in it yourself, in two ways:
 //   🦅 Fly: a free camera above the town. Go anywhere, up and down, zoom in on a house.
 //   🚶 Walk: the commander in the streets, at people height, among the workers.
 // Phone: the joystick under the left thumb moves, sliding anywhere else looks around, pinch (or
 // ➕ ➖) zooms, ⬆️ ⬇️ fly up and down. Desktop: WASD / arrow keys move, drag the mouse to look,
 // the wheel zooms, Space / Shift fly up and down, V switches Fly / Walk, Esc goes back.
-// ArmyCityExplore(map, canvas, world) is called once the 3D map is made; map is what ArmyCity3D
-// returned, world what the city told it (see `world` in city.js).
-window.ArmyCityExplore = function (map, canvas, world) {
-  const t = I18n.t;
-  const view = canvas.closest(".city");
+// createExplore(map, canvas, world) is called once the 3D map is made; map is what createCity3D
+// returned, world what the city told it (see `world` in city/city.ts).
+import { t } from "../core/i18n";
+import type { CityMap3D, CityWorld } from "../types/city";
+import type { Point } from "../types/game";
+import { at } from "../utils/assert";
+import { button, el, keyOf, onPointerEnd, setPressed } from "../utils/dom";
+import { clamp } from "../utils/math";
+import { MAP_FOV, MAP_NEAR } from "./city3d";
+
+type ExploreMode = "fly" | "walk";
+/** What can be held down to move: keys, the joystick or the ⬆️ ⬇️ buttons. */
+type Move = "fwd" | "back" | "left" | "right" | "turnL" | "turnR" | "up" | "down";
+/** A wall on the map: [x1, y1, x2, y2]. */
+type Segment = readonly [number, number, number, number];
+
+const EYE = 17;                 // the commander's eyes: as tall as the people of the town
+const FLY_FOV = 55, WALK_FOV = 62;
+const FAR = 650;                // how far from the middle of the town you can go
+const TOP = 700;                // how high you can fly
+const STICK = 56;               // how far the joystick's knob goes, in pixels
+// Inside the town walls, and the town hall in the middle (see the map in city/data.ts).
+const TOWN = { x0: -110, x1: 130, z0: -150, z1: 70, hallX: 10, hallZ: -48 } as const;
+const KEYS: Readonly<Partial<Record<string, Move>>> = {
+  w: "fwd", z: "fwd", ArrowUp: "fwd", s: "back", ArrowDown: "back",
+  a: "left", q: "left", d: "right", ArrowLeft: "turnL", ArrowRight: "turnR",
+  " ": "up", Shift: "down", e: "up", c: "down",
+};
+
+export function createExplore(map: CityMap3D, canvas: HTMLCanvasElement, world: CityWorld): void {
+  const found = canvas.closest<HTMLElement>(".city");
+  if (!found) throw new Error("The city map is not in the city");
+  const view = found;
   const camera = map.camera;
-  const EYE = 17;                 // the commander's eyes: as tall as the people of the town
-  const FLY_FOV = 55, WALK_FOV = 62;
-  const FAR = 650;                // how far from the middle of the town you can go
-  const TOP = 700;                // how high you can fly
-  // Inside the town walls, and the town hall in the middle (see the map in ../army/city.js).
-  const TOWN = { x0: -110, x1: 130, z0: -150, z1: 70, hallX: 10, hallZ: -48 };
 
   // Where you are and where you look. Positions are in the map's 3D world (the town is around 0, 0).
   const me = { x: 0, y: 330, z: 330, yaw: 0, pitch: -0.8, fov: FLY_FOV };
   const goal = { y: me.y, pitch: me.pitch, fov: me.fov }; // eased towards, for smooth changes
-  let mode = "fly", on = false;
+  let mode: ExploreMode = "fly", on = false;
 
   // ---------- The screen: the button to start, and the controls on top of the map ----------
 
-  const el = (tag, cls, text) => {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text) e.textContent = text;
-    return e;
-  };
-  const button = (cls, text, label) => {
-    const b = el("button", "btn " + cls, text);
-    b.type = "button";
-    if (label) b.setAttribute("aria-label", label);
-    return b;
-  };
-
-  const go = button("explore-go", t("🔭 Explore my city"));
+  const go = button("btn explore-go", t("🔭 Explore my city"));
   canvas.after(go);
 
   const pad = el("div", "explore");
   pad.hidden = true;
   const top = el("div", "explore-top");
-  const back = button("explore-back", t("⬅️ My city"));
+  const back = button("btn explore-back", t("⬅️ My city"));
   const modes = el("div", "explore-modes");
   modes.setAttribute("role", "group");
-  const flyBtn = button("explore-mode", t("🦅 Fly"));
-  const walkBtn = button("explore-mode", t("🚶 Walk"));
+  const flyBtn = button("btn explore-mode", t("🦅 Fly"));
+  const walkBtn = button("btn explore-mode", t("🚶 Walk"));
   modes.append(flyBtn, walkBtn);
   top.append(back, modes);
   const hint = el("div", "explore-hint");
@@ -56,21 +65,32 @@ window.ArmyCityExplore = function (map, canvas, world) {
   const knob = el("i");
   stick.append(knob);
   const side = el("div", "explore-side");
-  const zoomIn = button("explore-zoom", "➕", t("Zoom in"));
-  const zoomOut = button("explore-zoom", "➖", t("Zoom out"));
-  const up = button("explore-up", "⬆️", t("Fly up"));
-  const down = button("explore-up", "⬇️", t("Fly down"));
+  const zoomIn = button("btn explore-zoom", "➕", t("Zoom in"));
+  const zoomOut = button("btn explore-zoom", "➖", t("Zoom out"));
+  const up = button("btn explore-up", "⬆️", t("Fly up"));
+  const down = button("btn explore-up", "⬇️", t("Fly down"));
   side.append(zoomIn, zoomOut, up, down);
   pad.append(top, hint, stick, side);
   view.appendChild(pad);
 
-  const coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
   hint.textContent = coarse
     ? t("Move with the joystick, slide to look around")
     : t("Move with WASD or the arrows, drag to look around, wheel to zoom");
 
+  // ---------- Moving: keys, the joystick, held buttons ----------
+
+  const held = new Set<Move>();
+  // The joystick: a finger that starts on the lower left part of the screen (or on the stick).
+  // Looking: any other finger or the mouse. Two fingers looking at once pinch to zoom.
+  let sticky: (Point & { id: number }) | null = null; // the finger on the joystick, and where it started
+  let jx = 0, jy = 0;              // the joystick: -1..1 sideways and forward
+  const looks = new Map<number, Point>(); // pointerId -> where it was
+  let pinch = 0;
+  let last = 0;                    // time of the last picture
   let hintTimer = 0;
-  function start() {
+
+  function start(): void {
     on = true;
     view.classList.add("exploring");
     pad.hidden = false;
@@ -80,17 +100,17 @@ window.ArmyCityExplore = function (map, canvas, world) {
     last = 0;
     hint.classList.remove("gone");
     clearTimeout(hintTimer);
-    hintTimer = setTimeout(() => hint.classList.add("gone"), 5000);
+    hintTimer = window.setTimeout(() => { hint.classList.add("gone"); }, 5000);
     setMode(mode);
   }
-  function stop() {
+  function stop(): void {
     on = false;
     view.classList.remove("exploring");
     pad.hidden = true;
     map.words = true;
     map.moveCamera = null;
-    camera.near = 5;
-    camera.fov = 32;
+    camera.near = MAP_NEAR;
+    camera.fov = MAP_FOV;
     camera.updateProjectionMatrix();
     held.clear();
     sticky = null;
@@ -98,7 +118,7 @@ window.ArmyCityExplore = function (map, canvas, world) {
     stickMove(0, 0);
   }
 
-  function setMode(m) {
+  function setMode(m: ExploreMode): void {
     if (m === "walk" && mode === "fly") {
       // Land where you are looking (or right below you), facing the same way. Looking outside
       // the walls, land just inside them, facing the town hall.
@@ -115,35 +135,28 @@ window.ArmyCityExplore = function (map, canvas, world) {
       goal.y = 190; goal.pitch = -0.75; goal.fov = FLY_FOV;
     }
     mode = m;
-    flyBtn.setAttribute("aria-pressed", m === "fly");
-    walkBtn.setAttribute("aria-pressed", m === "walk");
+    setPressed(flyBtn, m === "fly");
+    setPressed(walkBtn, m === "walk");
     pad.classList.toggle("walking", m === "walk");
   }
 
   go.addEventListener("click", start);
   back.addEventListener("click", stop);
-  flyBtn.addEventListener("click", () => setMode("fly"));
-  walkBtn.addEventListener("click", () => setMode("walk"));
+  flyBtn.addEventListener("click", () => { setMode("fly"); });
+  walkBtn.addEventListener("click", () => { setMode("walk"); });
   // A tap on the map (not a slide) opens it too.
-  let tapAt = null;
+  let tapAt: Point | null = null;
   canvas.addEventListener("pointerdown", (e) => { tapAt = { x: e.clientX, y: e.clientY }; });
   canvas.addEventListener("click", (e) => {
     if (!on && tapAt && Math.hypot(e.clientX - tapAt.x, e.clientY - tapAt.y) < 8) start();
   });
 
-  // ---------- Moving: keys, the joystick, held buttons ----------
-
-  const held = new Set(); // what is pressed now: "fwd", "back", "left", "right", "turnL", "turnR", "up", "down"
-  const KEYS = {
-    w: "fwd", z: "fwd", ArrowUp: "fwd", s: "back", ArrowDown: "back",
-    a: "left", q: "left", d: "right", ArrowLeft: "turnL", ArrowRight: "turnR",
-    " ": "up", Shift: "down", e: "up", c: "down",
-  };
   // Keys go to the city before the battle (which listens on the document) while exploring.
   window.addEventListener("keydown", (e) => {
     if (!on || view.hidden) return;
-    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (KEYS[k]) held.add(KEYS[k]);
+    const k = keyOf(e);
+    const move = KEYS[k];
+    if (move) held.add(move);
     else if (k === "v") setMode(mode === "fly" ? "walk" : "fly");
     else if (k === "Escape") stop();
     else if (k === "+" || k === "=") zoom(1);
@@ -153,25 +166,25 @@ window.ArmyCityExplore = function (map, canvas, world) {
     e.stopPropagation();
   }, true);
   window.addEventListener("keyup", (e) => {
-    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (KEYS[k]) held.delete(KEYS[k]);
+    const move = KEYS[keyOf(e)];
+    if (move) held.delete(move);
     if (on) e.stopPropagation();
   }, true);
-  window.addEventListener("blur", () => held.clear());
+  window.addEventListener("blur", () => { held.clear(); });
 
-  [[up, "up"], [down, "down"]].forEach(([b, what]) => {
+  ([[up, "up"], [down, "down"]] as const).forEach(([b, what]) => {
     b.addEventListener("pointerdown", (e) => { e.stopPropagation(); b.setPointerCapture(e.pointerId); held.add(what); });
-    ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => b.addEventListener(ev, () => held.delete(what)));
-    b.addEventListener("contextmenu", (e) => e.preventDefault());
+    onPointerEnd(b, () => { held.delete(what); });
+    b.addEventListener("contextmenu", (e) => { e.preventDefault(); });
   });
-  [[zoomIn, 1], [zoomOut, -1]].forEach(([b, dir]) => {
-    b.addEventListener("pointerdown", (e) => e.stopPropagation());
-    b.addEventListener("click", () => zoom(dir * 2));
+  ([[zoomIn, 1], [zoomOut, -1]] as const).forEach(([b, dir]) => {
+    b.addEventListener("pointerdown", (e) => { e.stopPropagation(); });
+    b.addEventListener("click", () => { zoom(dir * 2); });
   });
-  [top, side].forEach((box) => box.addEventListener("pointerdown", (e) => e.stopPropagation()));
+  [top, side].forEach((box) => { box.addEventListener("pointerdown", (e) => { e.stopPropagation(); }); });
 
   // Zoom: flying, you move towards what you look at; walking, you look through binoculars.
-  function zoom(amount) {
+  function zoom(amount: number): void {
     if (mode === "fly") {
       const step = amount * Math.max(12, me.y * 0.12);
       const dir = forward3();
@@ -183,20 +196,12 @@ window.ArmyCityExplore = function (map, canvas, world) {
     }
   }
 
-  // The joystick: a finger that starts on the lower left part of the screen (or on the stick).
-  // Looking: any other finger or the mouse. Two fingers looking at once pinch to zoom.
-  let sticky = null;               // { id, x, y }: the finger on the joystick, and where it started
-  let jx = 0, jy = 0;              // the joystick: -1..1 sideways and forward
-  const looks = new Map();         // pointerId -> { x, y }
-  let pinch = 0;
-  const STICK = 56;                // how far the knob goes, in pixels
-
-  function stickMove(dx, dy) {
+  function stickMove(dx: number, dy: number): void {
     const d = Math.hypot(dx, dy);
     const k = d > STICK ? STICK / d : 1;
     jx = (dx * k) / STICK;
     jy = (-dy * k) / STICK;
-    knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+    knob.style.transform = `translate(${String(dx * k)}px, ${String(dy * k)}px)`;
   }
 
   pad.addEventListener("pointerdown", (e) => {
@@ -211,8 +216,8 @@ window.ArmyCityExplore = function (map, canvas, world) {
       const cx = onStick ? s.left + s.width / 2 : e.clientX;
       const cy = onStick ? s.top + s.height / 2 : e.clientY;
       if (!onStick) {
-        stick.style.left = cx - r.left - s.width / 2 + "px";
-        stick.style.top = cy - r.top - s.height / 2 + "px";
+        stick.style.left = `${String(cx - r.left - s.width / 2)}px`;
+        stick.style.top = `${String(cy - r.top - s.height / 2)}px`;
         stick.style.bottom = "auto";
       }
       sticky = { id: e.pointerId, x: cx, y: cy };
@@ -224,13 +229,14 @@ window.ArmyCityExplore = function (map, canvas, world) {
     pinch = 0;
   });
   pad.addEventListener("pointermove", (e) => {
-    if (sticky && e.pointerId === sticky.id) { stickMove(e.clientX - sticky.x, e.clientY - sticky.y); return; }
+    if (e.pointerId === sticky?.id) { stickMove(e.clientX - sticky.x, e.clientY - sticky.y); return; }
     const p = looks.get(e.pointerId);
     if (!p) return;
     if (looks.size >= 2) {
       // Pinch: fingers apart zoom in.
       p.x = e.clientX; p.y = e.clientY;
       const [a, b] = [...looks.values()];
+      if (!a || !b) return;
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       if (pinch) zoom((d - pinch) / 25);
       pinch = d;
@@ -242,8 +248,8 @@ window.ArmyCityExplore = function (map, canvas, world) {
     goal.pitch = me.pitch = clamp(me.pitch - (e.clientY - p.y) * k, -1.5, 0.9);
     p.x = e.clientX; p.y = e.clientY;
   });
-  function lift(e) {
-    if (sticky && e.pointerId === sticky.id) {
+  onPointerEnd(pad, (e) => {
+    if (e.pointerId === sticky?.id) {
       sticky = null;
       stick.classList.remove("on");
       stick.style.left = stick.style.top = stick.style.bottom = "";
@@ -251,35 +257,33 @@ window.ArmyCityExplore = function (map, canvas, world) {
     }
     looks.delete(e.pointerId);
     pinch = 0;
-  }
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => pad.addEventListener(ev, lift));
+  });
   pad.addEventListener("wheel", (e) => { e.preventDefault(); zoom(-Math.sign(e.deltaY)); }, { passive: false });
-  pad.addEventListener("contextmenu", (e) => e.preventDefault());
+  pad.addEventListener("contextmenu", (e) => { e.preventDefault(); });
 
   // ---------- The camera, every picture ----------
 
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  function forward3() {
+  function forward3(): { x: number; y: number; z: number } {
     const c = Math.cos(me.pitch);
     return { x: -Math.sin(me.yaw) * c, y: Math.sin(me.pitch), z: -Math.cos(me.yaw) * c };
   }
 
   // Walking, you go round the houses and the town hall, and through the wall only at its gates.
   const { MW, MH, GATE, WGATE, EGATE, HALL, TOWERS } = world;
-  const [L, R] = [TOWERS[0][0], TOWERS[1][0]], [T, B] = [TOWERS[0][1], TOWERS[2][1]];
-  const WALLS = [ // [x1, y1, x2, y2] on the map, the gates left open
+  const [L, T] = at(TOWERS, 0), [R] = at(TOWERS, 1), [, B] = at(TOWERS, 2);
+  const WALLS: readonly Segment[] = [ // the gates left open
     [L, T, R, T],
     [L, T, L, WGATE.y - 16], [L, WGATE.y + 16, L, B],
     [R, T, R, EGATE.y - 16], [R, EGATE.y + 16, R, B],
     [L, B, GATE.x - 16, B], [GATE.x + 16, B, R, B],
   ];
-  function pushOut(px, py, r) {
+  function pushOut(px: number, py: number, r: number): void {
     const dx = me.x + MW / 2 - px, dz = me.z + MH / 2 - py, d = Math.hypot(dx, dz);
     if (d >= r || d < 0.001) return;
     me.x += (dx / d) * (r - d);
     me.z += (dz / d) * (r - d);
   }
-  function bump() {
+  function bump(): void {
     const c = world.c;
     for (let i = 0; i < c.order.length; i++) { const s = world.cellSpot(i); pushOut(s.x, s.y, 19); }
     pushOut(HALL.x, HALL.y, 30);
@@ -291,8 +295,7 @@ window.ArmyCityExplore = function (map, canvas, world) {
     });
   }
 
-  let last = 0;
-  function moveCamera() {
+  function moveCamera(): void {
     const now = performance.now();
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
@@ -338,4 +341,4 @@ window.ArmyCityExplore = function (map, canvas, world) {
       camera.updateProjectionMatrix();
     }
   }
-};
+}

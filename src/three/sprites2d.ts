@@ -4,6 +4,8 @@
 // One set of pictures is shared by the battle and the city map, so it is made only once.
 import * as THREE from "three";
 import type { EnemyKind, EnemyType } from "../types/game";
+import { at } from "../utils/assert";
+import { newCanvas } from "../utils/canvas2d";
 import { makeRenderer } from "./kit";
 import { eraOf, UNITS, type UnitView } from "./units3d";
 
@@ -71,9 +73,8 @@ function makeSprites(): Sprites | null {
     scene.add(v.root);
     renderer?.render(scene, camera);
     scene.remove(v.root);
-    const img = document.createElement("canvas");
-    img.width = w; img.height = h;
-    if (renderer) img.getContext("2d")?.drawImage(renderer.domElement, 0, 0);
+    const { canvas: img, ctx } = newCanvas(w, h);
+    if (renderer) ctx.drawImage(renderer.domElement, 0, 0);
     ground.set(0, 0, 0).applyMatrix4(inv);
     return { img, w: w / PX, h: h / PX, x: ground.x - x0, y: y1 - ground.y };
   }

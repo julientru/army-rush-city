@@ -2,6 +2,7 @@
 // (views/battle3d.ts), the units (three/units3d.ts) and the city map (city/city3d.ts).
 // Materials are cached by colour, so a hundred soldiers of one colour share one material.
 import * as THREE from "three";
+import { newCanvas } from "../utils/canvas2d";
 import { clamp } from "../utils/math";
 
 export type Vec3 = readonly [number, number, number];
@@ -150,14 +151,19 @@ export interface TextPicture {
 }
 
 const textCache = new Map<string, TextPicture>();
+/** A texture drawn on a 2D canvas, in the right colour space. */
+export function canvasTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 /** A word with a dark outline, on a see-through texture (kept for next time). */
 export function textTexture(text: string, style: TextStyle): TextPicture {
   const key = [text, style.font, style.size, style.color].join("|");
   const had = textCache.get(key);
   if (had) return had;
-  const c = document.createElement("canvas");
-  const ctx = c.getContext("2d");
-  if (!ctx) throw new Error("No 2D canvas");
+  const { canvas: c, ctx } = newCanvas(1, 1);
   const font = `bold ${String(style.size)}px ${style.font}`;
   ctx.font = font;
   const w = Math.ceil(ctx.measureText(text).width) + style.stroke * 2 + 4;
@@ -173,8 +179,7 @@ export function textTexture(text: string, style: TextStyle): TextPicture {
   ctx.strokeText(text, w / 2, y);
   ctx.fillStyle = style.color;
   ctx.fillText(text, w / 2, y);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = canvasTexture(c);
   const out = { tex, aspect: w / style.height };
   textCache.set(key, out);
   return out;

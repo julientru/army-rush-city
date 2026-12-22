@@ -73,3 +73,16 @@ export function inputOf(form: HTMLFormElement, name: string): HTMLInputElement {
   if (!(e instanceof HTMLInputElement)) throw new Error(`The form has no input named ${name}`);
   return e;
 }
+
+/** The ways a press on an element ends (let go, cancelled, slid off or lost). */
+export type PointerEnd = "pointerup" | "pointercancel" | "pointerleave" | "lostpointercapture";
+
+/** Calls fn when a press on target ends, in any of these ways. */
+export function onPointerEnd(target: HTMLElement, fn: (e: PointerEvent) => void, ends: readonly PointerEnd[] = ["pointerup", "pointercancel", "lostpointercapture"]): void {
+  ends.forEach((ev) => { target.addEventListener(ev, fn); });
+}
+
+/** The key of a keyboard event, with letters in lower case (so Caps Lock and Shift don't matter). */
+export function keyOf(e: KeyboardEvent): string {
+  return e.key.length === 1 ? e.key.toLowerCase() : e.key;
+}

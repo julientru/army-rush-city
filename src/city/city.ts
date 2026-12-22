@@ -13,10 +13,10 @@ import { getSprites, walkFrame } from "../three/sprites2d";
 import { ENEMIES, makeBullet, W, WALL_Y, WEAPONS, weaponOf } from "../game/data";
 import type { Alert, BuildAction, BuildingKind, City, CityMap3D, CityOptions, CityState, CityWorld, Cost, EnemyOnMap, Era, Job, Look, PersonNow, ResId, TowerBeam, UpgradeKind, WorkId } from "../types/city";
 import type { Battle, Enemy, EnemyType, Point, TowerSpot, Weapon } from "../types/game";
-import { at, defined } from "../utils/assert";
+import { at } from "../utils/assert";
 import { keysOf } from "../utils/guards";
 import { button, byId, el, find, keepTap } from "../utils/dom";
-import { roundRect } from "../utils/canvas2d";
+import { context2d, roundRect } from "../utils/canvas2d";
 import { shortNumber } from "../utils/format";
 import { alongPath, hash01, healthColor, pick } from "../utils/math";
 import { AGE_WAVES, EAT, ERAS, GATE, ICON, JOBS, LAST, MAX_BUILD, MH, MW, NEWCOMER, PER_LAB, RES, ROAD, TOWER_SLOTS, TRAIN_EVERY, WEAPON_ERA } from "./data";
@@ -293,7 +293,7 @@ export function createCity(opts: CityOptions): City {
     else if (c.lastTowers !== null && towerHp() < c.lastTowers - 0.01) alert = { text: t("🗼 They are hitting your towers!"), level: 2 };
     else if (c.lastLife !== null && b.life < c.lastLife) alert = { text: t("❤️ Ouch! They got through!"), level: 3 };
     else if (attack) alert = { text: t("⚠️ Attack! The enemy is here!"), level: 1 };
-    if (c.alert && c.alert.level === 3 && c.alertT > 0 && (!alert || alert.level < 3)) { c.alertT -= dt; alert = null; } // keep a big alert up a moment
+    if (c.alert?.level === 3 && c.alertT > 0 && (!alert || alert.level < 3)) { c.alertT -= dt; alert = null; } // keep a big alert up a moment
     else if (alert) { c.alert = alert; c.alertT = alert.level >= 2 ? 1.5 : 0.3; }
     else if (c.alertT > 0) c.alertT -= dt;
     else c.alert = null;
@@ -402,7 +402,7 @@ export function createCity(opts: CityOptions): City {
   opts.placeButton(cityBtn);
   // With a city the waves never end, so the "/12" next to the wave number goes away.
   const waveTail = byId("wave").nextSibling;
-  if (on && waveTail && waveTail.nodeType === Node.TEXT_NODE) waveTail.textContent = "";
+  if (on && waveTail?.nodeType === Node.TEXT_NODE) waveTail.textContent = "";
 
   const view = el("div", "city");
   view.hidden = true;
@@ -430,7 +430,7 @@ export function createCity(opts: CityOptions): City {
   find(view, "h2").textContent = t("🏘️ My city");
   // The map: drawn in 2D here, or in 3D by the game (city/city3d.ts, see opts.map3d) while
   // opts.use3d() says so (in the 3D and FPS views). The 3D one is set up the first time it shows.
-  const flatCtx = defined(ui.map.getContext("2d"), "2D canvas");
+  const flatCtx = context2d(ui.map);
   let ctx = flatCtx;   // the 2D map, or with a 3D map the layer of words drawn over it
   let map3d: CityMap3D | null = null;
   const maps: { deep: { canvas: HTMLCanvasElement; map: CityMap3D; ctx: CanvasRenderingContext2D } | null; no3d: boolean } = { deep: null, no3d: false };
@@ -1059,8 +1059,8 @@ export function createCity(opts: CityOptions): City {
       ctx.fillStyle = "#1b1b1b"; ctx.fillRect(x - r * 1.5, y - r * 1.2, r, 2);
       return;
     }
-    const men: readonly (readonly [number, number])[] = /boss/.test(type) ? [[0, 0]] : [[-0.5, -0.2], [0.5, -0.2], [0, 0.25]];
-    const h = /boss/.test(type) ? r * 2 : r * 1.2;
+    const men: readonly (readonly [number, number])[] = type.includes("boss") ? [[0, 0]] : [[-0.5, -0.2], [0.5, -0.2], [0, 0.25]];
+    const h = type.includes("boss") ? r * 2 : r * 1.2;
     men.forEach(([dx, dy]) => {
       const mx = x + dx * r, my = y + dy * r;
       const step = marching ? Math.sin(clock * 9 + seed + dx * 3) * h * 0.08 : 0;
@@ -1097,7 +1097,7 @@ export function createCity(opts: CityOptions): City {
       const a = Math.PI * (0.15 + k * 0.175) + Math.PI;
       return { k, x: x + Math.cos(a) * 46, y: base + 8 + Math.sin(a) * -14, type: k === 2 ? "boss" as const : "soldier" as const };
     });
-    const guard = (o: (typeof guards)[number]): void => drawFoe(o.type, wave, o.x, o.y, o.type === "boss" ? 11 : 7, o.k, false);
+    const guard = (o: (typeof guards)[number]): void => { drawFoe(o.type, wave, o.x, o.y, o.type === "boss" ? 11 : 7, o.k, false); };
     guards.filter((o) => o.y < base).forEach(guard);
     ctx.fillStyle = "rgba(0,0,0,0.25)";
     ctx.beginPath(); ctx.ellipse(x, base, 14, 4, 0, 0, Math.PI * 2); ctx.fill();
@@ -1417,8 +1417,7 @@ export function createCity(opts: CityOptions): City {
       words.width = MW * 2;
       words.height = MH * 2;
       const map = opts.map3d(canvas, world, words);
-      const wctx = words.getContext("2d");
-      if (map && wctx) maps.deep = { canvas, map, ctx: wctx };
+      if (map) maps.deep = { canvas, map, ctx: context2d(words) };
       else { canvas.remove(); maps.no3d = true; } // no 3D on this device: the 2D map
     }
     const deep = wants3d() ? maps.deep : null;

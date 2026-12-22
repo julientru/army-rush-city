@@ -89,7 +89,8 @@ export async function badgeList(): Promise<BadgeStatus[]> {
     return { ...b, got, times: 0, fresh: got && !seen.includes(b.id) };
   });
   // The champion badge is only known on kids-games' Badges page: keep what was seen there.
-  all[key] = [...new Set(seen.filter((id) => id === "champion").concat(out.filter((b) => b.got).map((b) => b.id)))];
+  const kept: string[] = seen.filter((id) => id === "champion");
+  all[key] = [...new Set([...kept, ...out.filter((b) => b.got).map((b) => b.id)])];
   saveJSON(SEEN, all);
   return out;
 }
