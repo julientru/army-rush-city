@@ -16,8 +16,10 @@ import { translatePage } from "../core/i18n";
 import { startSeen } from "../core/seen";
 import { addFooter } from "../core/version";
 import { startGame } from "../game/army";
+import { startOffline } from "../core/offline";
 
 startGame();
 translatePage(document.body);
 addFooter();
 startSeen();
+startOffline();

@@ -10,6 +10,7 @@ import { addFooter } from "../core/version";
 import type { Board, Player, ScoreRow } from "../types/accounts";
 import { button, byId, el, findAll, setPressed } from "../utils/dom";
 import { weekStart } from "../utils/time";
+import { startOffline } from "../core/offline";
 
 // The log in and log out texts come with core/accounts.ts.
 addStrings({
@@ -227,3 +228,4 @@ onChange(draw);
 translatePage(document.body);
 show(tab);
 addFooter();
+startOffline();
