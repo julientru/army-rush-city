@@ -60,6 +60,15 @@ The start, lose and win screens have two buttons under them: **👤 Log in** (or
 
 Both pages use `src/styles/pages.css` on top of the shared `src/styles/style.css` for the game's darker look. `src/core/accounts.ts` gives `logIn(name, pin)` and `signUp(name, pin)` for a page with its own form.
 
+## Play offline
+
+Once the game has been opened one time with the internet, it works with no internet: the game, the city, all three views, the sounds, the Log in page and the Best scores page all open and play. A service worker (`src/sw/sw.ts`, built to `dist/sw.js`) keeps every file of the site in the browser.
+
+- Wins made offline stay on the device and are sent when the internet is back (`src/core/accounts.ts` already did this). Logging in, **📅 This week** and the Top 10 need the internet and say so; **🏆 All time** still shows the bests on this device.
+- Pages come from the network first (so a new version shows as soon as it is published) and from the kept copy if the network fails or takes more than 3 seconds. Scripts, styles and icons come from the kept copy first.
+- Every build writes the list of its files and a hash of their contents into `dist/sw.js` (the plugin in `scripts/offline-plugin.ts`). When a new version is published, the next visit with the internet downloads the new files and deletes the old ones.
+- The worker is only turned on in the built site (`npm run build-standalone`, `npm run preview` or public-pages), never in `npm run dev`. The "Julien's projects" button leads outside the game, so it only works offline if that page is kept too.
+
 ## Code layout
 
 Everything is strict TypeScript (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature` and the other strict flags in `tsconfig.base.json`), linted with typescript-eslint's strictest type-checked rules (`eslint.config.js`), and built by Vite. Each page loads one module from `src/pages/`.
@@ -70,7 +79,8 @@ Everything is strict TypeScript (`strict`, `noUncheckedIndexedAccess`, `exactOpt
 - `src/city/`: the city (`city.ts`, `data.ts`), its 3D map (`city3d.ts`) and the explorer (`explore.ts`).
 - `src/views/`: the 2D, 3D and FPS views, and the 3D battle the last two share (`battle3d.ts`).
 - `src/three/`: the Three.js building blocks every 3D picture shares (`kit.ts`), the soldiers and tanks (`units3d.ts`) and the 2D pictures made from them (`sprites2d.ts`).
-- `src/core/`: languages, sound, accounts, badges, the version and the "still playing" ping.
+- `src/core/`: languages, sound, accounts, badges, the version, the "still playing" ping and turning on offline play (`offline.ts`).
+- `src/sw/`: the service worker, type-checked on its own (`tsconfig.sw.json`, with the WebWorker types).
 - `src/utils/`: small helpers used everywhere (DOM, 2D canvas drawing, storage, type guards, maths, number and time formatting, Supabase calls).
 - `src/styles/`: the stylesheets. `public/`: the icons and `.nojekyll`, copied as they are.
 
@@ -85,7 +95,7 @@ npm run dev      # http://localhost:5173 with live reload
 
 ## Version
 
-The version is kept in one place: `APP_VERSION` in `src/core/version.ts` (now **1.3.0**).
+The version is kept in one place: `APP_VERSION` in `src/core/version.ts` (now **1.4.0**).
 
 ## Build and publish
 

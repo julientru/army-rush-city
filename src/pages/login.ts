@@ -9,6 +9,7 @@ import { currentPlayer, logIn, logOut, onChange, online, signUp } from "../core/
 import { addStrings, t, translatePage } from "../core/i18n";
 import { addFooter } from "../core/version";
 import { byId, cleanName, cleanPin, findAll, inputOf, keepOnly, setPressed } from "../utils/dom";
+import { startOffline } from "../core/offline";
 
 type Mode = "login" | "new";
 const MSG: Readonly<Record<Mode, string>> = {
@@ -112,3 +113,4 @@ translatePage(document.body);
 setMode(location.hash === "#new" ? "new" : "login");
 draw();
 addFooter();
+startOffline();

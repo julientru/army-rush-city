@@ -10,7 +10,7 @@ export default tseslint.config(
   ...tseslint.configs.stylisticTypeChecked,
   {
     languageOptions: {
-      parserOptions: { project: ["./tsconfig.json", "./tsconfig.node.json"], tsconfigRootDir: import.meta.dirname },
+      parserOptions: { project: ["./tsconfig.json", "./tsconfig.node.json", "./tsconfig.sw.json"], tsconfigRootDir: import.meta.dirname },
       globals: { ...globals.browser },
     },
     rules: {
@@ -26,6 +26,10 @@ export default tseslint.config(
       "no-var": "error",
       "prefer-const": "error",
     },
+  },
+  {
+    files: ["src/sw/**"],
+    languageOptions: { globals: { ...globals.serviceworker } },
   },
   {
     files: ["vite.config.ts", "scripts/**"],

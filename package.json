@@ -5,7 +5,7 @@
   "description": "Army Rush City: build your city from the Stone Age to the AI Empire, and it makes the army that stops the enemy. The version is in src/core/version.ts.",
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.sw.json",
     "lint": "eslint --max-warnings 0 .",
     "ci": "npm run typecheck && npm run lint && npm run build-standalone",
     "build-standalone": "vite build",
